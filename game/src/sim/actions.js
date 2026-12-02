@@ -18,8 +18,10 @@ export function doPlotAction(S, plotIdx) {
     else if (S.tool === 'can') res = water(S, p);
     else if (S.tool === 'hands') res = hands(S, p);
     else if (S.tool === 'spray') res = spray(S, p);
+    else if (S.tool === 'fert') res = fert(S, p);
     else res = { ok: false, msg: 'Pick a tool first.' };
   }
+  if (res && res.ok === false) emit('sfx:error', {});
   if (res && res.msg) pushToast(S, res.msg);
   return res;
 }
@@ -31,7 +33,7 @@ function plant(S, p) {
   if ((S.seeds[id] || 0) <= 0) return { ok: false, msg: `No ${crop.name} seeds left — buy more in the shop.` };
   if (!spendEnergy(S, NUM.plantEnergy ?? 1)) return { ok: false, msg: 'Too tired — sleep to restore energy.' };
   S.seeds[id] -= 1;
-  p.crop = id; p.age = 0; p.stage = 0; p.health = 100; p.pest = null;
+  p.crop = id; p.age = 0; p.stage = 0; p.health = 100; p.pest = null; p.lastHurt = null;
   if (S.fertilizer > 0 && S.upgrades.compost) { /* compost passive handled in dayCycle */ }
   S.stats.planted++;
   emit('sfx:plant', { crop: id });
@@ -51,9 +53,14 @@ function water(S, p) {
 }
 function hands(S, p) {
   if (p.crop && p.stage >= 4) {
+    if (!spendEnergy(S, NUM.harvestEnergy ?? 1)) return { ok: false, msg: 'Too tired — sleep to restore energy.' };
     const crop = cropById(p.crop);
     const y = crop ? (crop.yield ?? 1) : 1;
     S.harvestInv[p.crop] = (S.harvestInv[p.crop] || 0) + y;
+    if (!S.ledger) S.ledger = {};
+    S.ledger[p.crop] = (S.ledger[p.crop] || 0) + y;
+    if (crop && crop.season === 'spring') S.stats.springHarvests = (S.stats.springHarvests || 0) + y;
+    if (crop && crop.season === 'summer') S.stats.summerHarvests = (S.stats.summerHarvests || 0) + y;
     S.stats.harvested += y;
     if (S.weather === 'rain' || S.weather === 'downpour') S.stats.rainHarvests = (S.stats.rainHarvests || 0) + y;
     const name = crop ? crop.name : 'crop';
@@ -73,11 +80,24 @@ function hands(S, p) {
 }
 function spray(S, p) {
   if (!p.pest) return { ok: false, msg: 'No pests on this bed.' };
-  if (!spendEnergy(S, NUM.sprayEnergy ?? 1)) return { ok: false, msg: 'Too tired — sleep to restore energy.' };
+  const cost = NUM.pestSprayCost ?? 3;
+  if (S.coins < cost) return { ok: false, msg: `Need ${cost} coins for pest spray.` };
+  if (!spendEnergy(S, NUM.sprayEnergy ?? NUM.pestSprayEnergy ?? 1)) return { ok: false, msg: 'Too tired — sleep to restore energy.' };
+  S.coins -= cost;
   p.pest = null;
   S.stats.sprayed = (S.stats.sprayed || 0) + 1;
   emit('sfx:spray', {});
   return { ok: true, msg: 'Pests cleared.' };
+}
+function fert(S, p) {
+  if (!p.crop) return { ok: false, msg: 'Fertilizer needs a growing crop.' };
+  if (p.fertilized) return { ok: false, msg: 'Already fertilized.' };
+  if ((S.fertilizer || 0) <= 0) return { ok: false, msg: 'No fertilizer — buy some in the shop.' };
+  if (!spendEnergy(S, NUM.clearEnergy ?? 1)) return { ok: false, msg: 'Too tired — sleep to restore energy.' };
+  p.fertilized = true;
+  S.fertilizer -= 1;
+  emit('sfx:fertilize', {});
+  return { ok: true, msg: 'Fertilized — it will grow faster.' };
 }
 export function applyFertilizer(S, plotIdx) {
   const p = S.plots[plotIdx];
