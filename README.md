@@ -47,7 +47,7 @@ N sleeps, J opens the journal, Esc goes back.
 - Gardener character who visibly holds the current tool (the watering can
   is labelled WATER and drips), a live garden growing behind the title
   screen, and localStorage best-score records
-- `?selftest=1` runs an in-browser self-test (7 checks); `?shot=<scene>`
+- `?selftest=1` runs an in-browser self-test (8 checks); `?shot=<scene>`
   renders the canned screenshot scenes used for the preview images
 
 ## Layout
