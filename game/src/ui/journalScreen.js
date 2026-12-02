@@ -6,8 +6,9 @@ export function drawJournal(ctx,S){
   ctx.save(); ctx.fillStyle=PAL.parchment; ctx.fillRect(0,0,1280,800); ctx.fillStyle=PAL.ink; ctx.font='bold 36px sans-serif'; ctx.textAlign='left'; ctx.fillText('📖 Garden Journal & Harvest Ledger',48,60);
   ctx.font='18px sans-serif'; const entries=S.journal||[]; if(!entries.length) ctx.fillText('No entries yet — sleep to write your first day.',48,110);
   entries.slice(-12).forEach((e,i)=>{ ctx.fillText(`Day ${e.day}: ${e.text}`,48,110+i*28); });
-  // ledger
-  const ly=436; ctx.font='bold 22px sans-serif'; ctx.fillText('Harvest Ledger',48,ly);
+  // ledger — top follows the journal entries actually shown, so no void opens under a short journal
+  const shownCount=entries.slice(-12).length;
+  const ly=Math.min(560,150+shownCount*28+26); ctx.font='bold 22px sans-serif'; ctx.fillText('Harvest Ledger',48,ly);
   ctx.font='15px sans-serif'; const ledger=S.ledger||null; let row=0;
   if(ledger&&typeof ledger==='object'){ for(const [id,n] of Object.entries(ledger)){ if(!n) continue; const c=CROP&&CROP[id]; ctx.fillText(`${c?c.name:id}: harvested ${n}  •  value 🪙${c?(c.sellPrice*n):0}`,48,ly+28+row*22); row++; } }
   if(!row){ const st=S.stats||{}; ctx.fillText(`Total harvested: ${st.harvested||0}  •  Planted: ${st.planted||0}  •  Watered: ${st.watered||0}`,48,ly+28); row=1; }
