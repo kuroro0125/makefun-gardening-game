@@ -7,7 +7,7 @@ export const ACHIEVEMENTS = [
   { id: 'ach_full', name: 'Every Bed Busy', desc: 'Have every unlocked bed planted at the same time.', check: 'fullGarden' },
   { id: 'ach_pumpkin', name: 'Giant Grower', desc: 'Grow and harvest a pumpkin.', check: 'pumpkinGrown' },
   { id: 'ach_spray5', name: 'Garden Guardian', desc: 'Spray pests off crops 5 times.', check: 'pestSpray5' },
-  { id: 'ach_rain', name: 'Rainy Day Picker', desc: 'Harvest a crop on a day after rain or a downpour.', check: 'rainHarvest' },
+  { id: 'ach_rain', name: 'Rainy Day Picker', desc: 'Harvest a crop on a rainy day.', check: 'rainHarvest' },
   { id: 'ach_seasons', name: 'Both Seasons', desc: 'Harvest at least one crop in spring and one in summer.', check: 'allSeasons' },
   { id: 'ach_richday', name: 'Golden Takings', desc: 'Earn 100 coins in a single day from sales and orders.', check: 'richDay' },
   { id: 'ach_wiltfree', name: 'Tender Hands', desc: 'Reach day 8 without any crop wilting.', check: 'wiltFree' },
