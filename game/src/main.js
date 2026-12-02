@@ -66,6 +66,7 @@ const shotName = params.get('shot');
 if (!shotName) {
   // Real boot: open the title over the same lush demo garden as the ?shot=start fixture.
   if (shotsMod && shotsMod.applyShot) { try { shotsMod.applyShot(S, 'start'); } catch (e) { /* keep default title state */ } }
+  S._t = undefined; // live clock drives title animation (worldRenderer prefers S._t when set)
 }
 if (shotName) {
   S.screen = shotName === 'start' ? 'title' : (shotName === 'journal' ? 'journal' : (shotName === 'end' ? 'results' : 'garden'));
@@ -139,9 +140,13 @@ canvas.addEventListener('click', (evt) => {
   ensureAmbience();
   try { emit('sfx:click', {}); } catch (e) { /* ignore */ }
   const { x, y } = canvasPoint(canvas, evt);
+  if (S.screen === 'help') {
+    if (helpMod && helpMod.helpClick) { const a = helpMod.helpClick(S, x, y); if (a) { handleAction(a); } }
+    return; // swallow every other click on the help screen — never act on plots behind the overlay
+  }
   if (S.screen === 'title') {
     if (titleMod && titleMod.titleClick) { const a = titleMod.titleClick(S, x, y); if (a) { handleAction(a); return; } }
-    S.screen = 'garden'; return;
+    return; // a click that misses every title button stays on the title screen
   }
   if (S.screen === 'results' && resultsMod && resultsMod.resultsClick) {
     const a = resultsMod.resultsClick(S, x, y);
