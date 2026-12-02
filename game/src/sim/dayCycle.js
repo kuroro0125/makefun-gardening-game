@@ -28,14 +28,15 @@ export function checkAchievements(S) {
     else if (key === 'firstHarvest' || a.id === 'first-harvest') hit = st.harvested >= 1;
     else if (key === 'harvest10') hit = st.harvested >= 10;
     else if (key === 'orders5' || a.id === 'first-order') hit = st.ordersDone >= (key === 'orders5' ? 5 : 1);
-    else if (key === 'coins500' || key === 'richDay' || a.id === 'rich') hit = S.coins >= (key === 'coins500' ? 500 : 200);
+    else if (key === 'coins500' || a.id === 'rich') hit = S.coins >= 500;
+    else if (key === 'richDay') hit = (S.dayEarned || 0) >= 100;
     else if (key === 'fullGarden') hit = plantedCount >= unlocked;
-    else if (key === 'pumpkinGrown') hit = S.plots.some((p) => p.crop === 'pumpkin') || (S.harvestInv.pumpkin || 0) > 0;
+    else if (key === 'pumpkinGrown') hit = (S.harvestInv.pumpkin || 0) > 0 || ((S.ledger && S.ledger.pumpkin) || 0) > 0;
     else if (key === 'pestSpray5') hit = (st.sprayed || 0) >= 5;
     else if (key === 'rainHarvest') hit = (st.rainHarvests || 0) >= 1;
-    else if (key === 'allSeasons') hit = S.day >= 8;
-    else if (key === 'wiltFree') hit = S.day >= 7 && st.wilted === 0 && st.harvested >= 1;
-    else if (key === 'freeWeek') hit = S.mode === 'free' && S.day >= 7;
+    else if (key === 'allSeasons') hit = (st.springHarvests || 0) >= 1 && (st.summerHarvests || 0) >= 1 && S.day >= 8;
+    else if (key === 'wiltFree') hit = S.day >= 8 && st.wilted === 0 && st.harvested >= 1;
+    else if (key === 'freeWeek') hit = S.mode === 'season' && S.ended === true;
     else if (a.id === 'green-thumb') hit = st.planted >= 20;
     else if (a.id === 'harvest-25') hit = st.harvested >= 25;
     if (hit) { S.achievements[a.id] = true; newly.push(a); }
@@ -70,7 +71,7 @@ export function sleep(S) {
   S.forecast = rollWeather(S, rng);
   notes.push(...applyWeatherMorning(S));
   if (S.orders.length < (NUM.maxOrders ?? 3)) genOrders(S, 1, rng);
-  // 6) Dawn: energy restored, journal written.
+  // 6) Dawn: energy restored, journal written. (dayEarned resets AFTER achievements are judged below.)
   S.energy = S.maxEnergy;
   const season = seasonForDay(S.day, S.mode);
   const wname = (WEATHERS[S.weather] && WEATHERS[S.weather].name) || S.weather;
@@ -83,9 +84,14 @@ export function sleep(S) {
   if (wasLastDay) {
     S.day = NUM.totalDays ?? NUM.seasonDays ?? 14;
     S.screen = 'results'; S.ended = true;
-    storeRecord(S);
+    S.records = storeRecord(S);
     emit('game:end', { day: S.day });
+    // Season has now ended: judge achievements that require the season to be over (e.g. freeWeek).
+    const freshAfterEnd = checkAchievements(S);
+    for (const a of freshAfterEnd) { S.toasts.push({ text: `Achievement: ${a.name || a.id}`, t: Date.now() }); emit('achievement', { id: a.id }); }
   }
+  // New day starts now: reset per-day earnings only after yesterday's achievements were judged.
+  S.dayEarned = 0;
   return { notes };
 }
 export default sleep;
