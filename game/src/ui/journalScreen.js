@@ -12,7 +12,7 @@ export function drawJournal(ctx,S){
   ctx.font='15px sans-serif'; const ledger=S.ledger||null; let row=0;
   if(ledger&&typeof ledger==='object'){ for(const [id,n] of Object.entries(ledger)){ if(!n) continue; const c=CROP&&CROP[id]; ctx.fillText(`${c?c.name:id}: harvested ${n}  •  value 🪙${c?(c.sellPrice*n):0}`,48,ly+28+row*22); row++; } }
   if(!row){ const st=S.stats||{}; ctx.fillText(`Total harvested: ${st.harvested||0}  •  Planted: ${st.planted||0}  •  Watered: ${st.watered||0}`,48,ly+28); row=1; }
-  const st=S.stats||{}; ctx.font='bold 16px sans-serif'; ctx.fillText(`Totals — Score ${st.score||0} • Coins earned 🪙${st.coinsEarned||0} • Orders done ${st.ordersDone||0} • Sold ${st.sold||0} • Wilted ${st.wilted||0} • Pest losses ${st.pestLoss||0}`,48,ly+62+row*22);
+  const st=S.stats||{}; ctx.font='bold 16px sans-serif'; ctx.fillText(`Totals — Score ${st.score||0} • Coins earned 🪙${st.coinsEarned||0} (stall 🪙${st.salesCoins||0} + orders 🪙${st.orderCoins||0}) • Orders done ${st.ordersDone||0} • Sold ${st.sold||0} • Wilted ${st.wilted||0} • Pest losses ${st.pestLoss||0}`,48,ly+62+row*22);
   // diagnosis
   const dy=ly+94+row*22; ctx.fillStyle='#fff3d6'; ctx.fillRect(48,dy,1184,68); ctx.fillStyle=PAL.ink; ctx.font='bold 16px sans-serif'; ctx.fillText('🔍 Why did it wilt?',64,dy+22); ctx.font='14px sans-serif';
   const causes=S.wiltCauses||[]; if(causes.length) causes.slice(-2).forEach((c,i)=>ctx.fillText('• '+(typeof c==='string'?c:(c.text||JSON.stringify(c))),64,dy+40+i*14)); else ctx.fillText('No wilts recorded — keep soil moist, watch pests, and harvest on time.',64,dy+42);
