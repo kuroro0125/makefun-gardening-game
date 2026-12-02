@@ -3,7 +3,7 @@ import { NUM } from '../data/numbers.js';
 import { CROPS } from '../data/crops.js';
 
 export function newPlot() {
-  return { crop: null, age: 0, stage: 0, moisture: NUM.startMoisture ?? 55, health: NUM.healthStart ?? 100, pest: null, fertilized: false };
+  return { crop: null, age: 0, stage: 0, moisture: NUM.startMoisture ?? 55, health: NUM.healthStart ?? 100, pest: null, fertilized: false, lastHurt: null };
 }
 export function seasonForDay(day, mode) {
   if (mode === 'season') return day <= 7 ? 'spring' : 'summer';
@@ -28,11 +28,15 @@ export function createState(mode = 'season') {
     seeds,
     harvestInv: {},
     orders: [],
-    upgrades: { can: 1, sprinkler: false, scarecrow: false, extraBeds: false, compost: false },
+    upgrades: { can: 1, sprinkler: false, scarecrow: false, extraBeds: false, compost: false, greenhouse: false },
     fertilizer: 0,
+    ledger: {},
+    wiltCauses: [],
+    dayEarned: 0,
+    records: null,
     weather: 'sunny',
     forecast: 'sunny',
-    stats: { planted: 0, watered: 0, harvested: 0, sold: 0, ordersDone: 0, coinsEarned: 0, score: 0, wilted: 0, pestLoss: 0 },
+    stats: { planted: 0, watered: 0, harvested: 0, sold: 0, ordersDone: 0, coinsEarned: 0, score: 0, wilted: 0, pestLoss: 0, springHarvests: 0, summerHarvests: 0 },
     journal: [{ day: 1, text: 'A little garden, and a whole season ahead. Time to grow, day by day.' }],
     achievements: {},
     toasts: [],
