@@ -28,13 +28,14 @@ N sleeps, J opens the journal, Esc goes back.
 ## What's inside (all counts verified in the shipped code)
 
 - **18 crops** from data tables — each with its own seed cost, sell price,
-  grow time (2–7 days), moisture band, home season, yield and hand-drawn
+  grow time (2–6 days), moisture band, home season, yield and hand-drawn
   growth art across 5 stages
 - **14 scripted days + Free Garden endless mode**; 2 seasons with
   in-season growth bonuses
 - **8 weathers** (sun, cloud, rain, downpour, dry wind, breeze, frost,
   golden day) with a next-day forecast in the top bar
-- **4 pests** (aphids, slugs, beetles, crows) with a spray countermeasure
+- **4 pests** (aphids, caterpillars, moles, plus the crow as a
+  crop-stealing event) with a spray countermeasure
   and a scarecrow upgrade
 - **12 stall orders** with deadlines and 1.5× rewards
 - **6 upgrades** (Copper Can, Dawn Sprinkler, Old Coat Scarecrow, New Beds
