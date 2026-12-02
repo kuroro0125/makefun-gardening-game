@@ -17,7 +17,7 @@ export const NUM = {
   startMoisture: 55,
   wiltMoisture: 15,
   overwaterMoisture: 95,
-  pestBaseChance: 0.10,
+  pestBaseChance: 0.16,
   pestSprayCost: 3,
   pestSprayEnergy: 1,
   orderRewardMult: 1.5,
@@ -32,10 +32,12 @@ export const NUM = {
   healthStart: 100,
   healthRegenWet: 6,
   wiltHealthLoss: 18,
-  wetHealthLoss: 8,
+  wetHealthLoss: 12,
   pestHealthLoss: 10,
   totalDays: 14,
   goalCoins: 500,
+  compostRetain: 0.7,
+  sprinklerPower: 12,
 };
 export function clampMoisture(v) { return Math.max(NUM.moistureMin, Math.min(NUM.moistureMax, v)); }
 export function inBand(moisture, band) { return moisture >= band[0] - NUM.wetSlack && moisture <= band[1] + NUM.wetSlack; }
