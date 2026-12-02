@@ -1,6 +1,6 @@
 [![make.fun](https://make.fun/badge/best-gardening-game-20261201-2200.svg)](https://make.fun/bounty/best-gardening-game-20261201-2200)
-[![rank](https://make.fun/kuroro0125/makefun-gardening-game/rank.svg)](https://make.fun/bounty/best-gardening-game-20261201-2200)
-[![reward](https://make.fun/kuroro0125/makefun-gardening-game/reward.svg)](https://make.fun/bounty/best-gardening-game-20261201-2200)
+[![rank](https://make.fun/badge/best-gardening-game-20261201-2200/kuroro0125/makefun-gardening-game/rank.svg)](https://make.fun/bounty/best-gardening-game-20261201-2200)
+[![reward](https://make.fun/badge/best-gardening-game-20261201-2200/kuroro0125/makefun-gardening-game/reward.svg)](https://make.fun/bounty/best-gardening-game-20261201-2200)
 
 # SUNPATCH — a little garden, grown day by day
 
