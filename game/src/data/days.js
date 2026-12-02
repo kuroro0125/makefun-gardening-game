@@ -3,7 +3,7 @@ export const DAYS = [
   { day: 1, phase: 'Spring', title: 'Welcome to Sunpatch', hint: 'Pick a seed, click a bed to plant, then water it well.' },
   { day: 2, phase: 'Spring', title: 'First Sprouts', hint: 'Radishes grow in just 2 days — a quick first harvest.' },
   { day: 3, phase: 'Spring', title: 'Thirsty Beds', hint: 'Watch the moisture colour: too dry or too soggy both slow growth.' },
-  { day: 4, phase: 'Spring', title: 'A Dry Spell Nears', hint: 'Dry wind may be coming — water deep and consider the Compost Bin.' },
+  { day: 4, phase: 'Spring', title: 'Spring Showers Near', hint: 'Spring rain may be coming — let the sky water for free, and watch for a cold frosty night too.' },
   { day: 5, phase: 'Spring', title: 'Market Day', hint: 'Market day: in-season crops sell for 25% more. Check your orders!' },
   { day: 6, phase: 'Spring', title: 'Bug Season', hint: 'Pests are stirring. Spray troubled crops before their health fades.' },
   { day: 7, phase: 'Spring', title: 'Last Day of Spring', hint: 'Summer starts tomorrow — summer crops will thrive in the heat.' },
