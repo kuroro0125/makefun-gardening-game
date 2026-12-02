@@ -30,10 +30,15 @@ export function genOrders(S, count = 2, rng = Math.random) {
     const entries = Object.entries(tpl.wants || {});
     if (!entries.length) continue;
     for (const [id, qty] of entries) wants[id] = qty;
-    const maxGrow = entries.reduce((m, [id]) => { const c = cropById(id); return Math.max(m, c ? (c.growDays || 0) : 0); }, 0);
+    // Effective grow time: off-season crops grow at NUM.offSeasonGrowthMult unless a greenhouse is owned.
+    const curSeason = seasonForDay(S.day, S.mode);
+    const effGrowFor = (id) => { const c = cropById(id); if (!c) return 0; const offSeason = c.season !== curSeason && c.season !== 'all'; const mult = (offSeason && !(S.upgrades && S.upgrades.greenhouse)) ? (NUM.offSeasonGrowthMult ?? 0.6) : 1; return Math.ceil((c.growDays || 0) / mult); };
+    const effMax = entries.reduce((m, [id]) => Math.max(m, effGrowFor(id)), 0);
+    const totalItems = entries.reduce((a, [, qty]) => a + (qty || 0), 0);
     // Season mode: never offer an order that cannot finish before the festival.
-    if (S.mode === 'season' && S.day + maxGrow > 14) continue;
-    let daysLeft = maxGrow + 2;
+    // Big festival orders (total > 6 items) need one extra day of slack.
+    if (S.mode === 'season' && S.day + effMax > (totalItems > 6 ? 13 : 14)) continue;
+    let daysLeft = effMax + 2;
     if (S.mode === 'season') daysLeft = Math.min(daysLeft, 15 - S.day);
     const order = { tpl: tpl.id ?? tpl.name ?? 'order', wants, reward: rewardFor(tpl), daysLeft };
     // Avoid exact duplicates of an open order.
