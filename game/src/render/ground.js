@@ -14,11 +14,12 @@ export function drawGround(ctx,S){
   ctx.fillStyle=PAL.cottage; ctx.fillRect(8,84,110,52); ctx.fillStyle=PAL.roof; ctx.beginPath(); ctx.moveTo(0,88); ctx.lineTo(63,58); ctx.lineTo(126,88); ctx.closePath(); ctx.fill(); ctx.fillStyle=PAL.window; ctx.fillRect(42,102,28,22); ctx.strokeStyle=PAL.woodDark; ctx.strokeRect(42,102,28,22);
   // beds
   const unlocked = (S&&S.upgrades&&S.upgrades.extraBeds) ? 48 : 32;
+  let firstLocked=true;
   for(let i=0;i<48;i++){
     const r=plotRect(i); const plot=S&&S.plots?S.plots[i]:null;
     // Base garden = plots 0-31; the one-time New Beds upgrade unlocks plots 32-47 (matches sim/state.js isPlotLocked).
     const isLocked = i>=unlocked && !(plot&&plot.crop);
-    if(isLocked){ ctx.fillStyle='#6fb84a'; ctx.fillRect(r.x+4,r.y+4,r.w-8,r.h-8); ctx.fillStyle=PAL.wood; ctx.fillRect(r.x+34,r.y+30,36,20); ctx.fillStyle=PAL.cream; ctx.font='10px sans-serif'; ctx.textAlign='center'; ctx.fillText('LOCKED',r.x+r.w/2,r.y+44); continue; }
+    if(isLocked){ ctx.fillStyle='#6fb84a'; ctx.fillRect(r.x+4,r.y+4,r.w-8,r.h-8); ctx.fillStyle=PAL.wood; ctx.fillRect(r.x+34,r.y+30,36,20); ctx.fillStyle=PAL.cream; ctx.font='10px sans-serif'; ctx.textAlign='center'; ctx.fillText('LOCKED',r.x+r.w/2,r.y+44); if(firstLocked){ firstLocked=false; ctx.font='8px sans-serif'; ctx.fillText('New Beds 🪙120 in Shop',r.x+r.w/2,r.y+58); } continue; }
     const moist=plot? (plot.moisture||0):0; const dry=moist<30;
     ctx.fillStyle= moist>60?PAL.soilWet: moist>30?PAL.soilMid:PAL.soilDry; ctx.fillRect(r.x+4,r.y+4,r.w-8,r.h-8);
     ctx.strokeStyle=PAL.bedEdge; ctx.lineWidth=3; ctx.strokeRect(r.x+4,r.y+4,r.w-8,r.h-8);
