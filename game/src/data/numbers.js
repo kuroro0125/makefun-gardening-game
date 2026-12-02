@@ -17,7 +17,7 @@ export const NUM = {
   startMoisture: 55,
   wiltMoisture: 15,
   overwaterMoisture: 95,
-  pestBaseChance: 0.16,
+  pestBaseChance: 0.25,
   pestSprayCost: 3,
   pestSprayEnergy: 1,
   orderRewardMult: 1.5,
