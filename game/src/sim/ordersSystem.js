@@ -36,8 +36,7 @@ export function genOrders(S, count = 2, rng = Math.random) {
     const effMax = entries.reduce((m, [id]) => Math.max(m, effGrowFor(id)), 0);
     const totalItems = entries.reduce((a, [, qty]) => a + (qty || 0), 0);
     // Season mode: never offer an order that cannot finish before the festival.
-    // Big festival orders (total > 6 items) need one extra day of slack.
-    if (S.mode === 'season' && S.day + effMax > (totalItems > 6 ? 13 : 14)) continue;
+    if (S.mode === 'season' && S.day + effMax > 14) continue;
     let daysLeft = effMax + 2;
     if (S.mode === 'season') daysLeft = Math.min(daysLeft, 15 - S.day);
     const order = { tpl: tpl.id ?? tpl.name ?? 'order', wants, reward: rewardFor(tpl), daysLeft };
