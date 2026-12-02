@@ -1,7 +1,8 @@
 // inventoryBar.js — Role: bottom-right harvest inventory chips + Sell All button with total.
 import { CROP } from '../data/crops.js';
+import { sellPriceFor } from '../sim/economy.js';
 export const SELL_RECT={x:1130,y:752,w:134,h:36};
-export function harvestTotal(S){ let total=0, count=0; if(S&&S.harvestInv) for(const [id,n] of Object.entries(S.harvestInv)){ const c=CROP&&CROP[id]; if(c) total+=(c.sellPrice||0)*n; count+=n; } return {total,count}; }
+export function harvestTotal(S){ let total=0, count=0; if(S&&S.harvestInv) for(const [id,n] of Object.entries(S.harvestInv)){ const c=CROP&&CROP[id]; if(c) total+=sellPriceFor(S,c)*n; count+=n; } return {total,count}; }
 export function drawInventoryBar(ctx,S){
   ctx.save(); ctx.fillStyle='#fff'; ctx.font='bold 11px sans-serif'; ctx.textAlign='left'; ctx.fillText('HARVEST',790,722);
   let x=790; const inv=S.harvestInv||{}; const entries=Object.entries(inv).filter(([,n])=>n>0);
