@@ -1,7 +1,7 @@
 // upgrades.js — Permanent garden upgrades for SUNPATCH, bought once with coins. Pure data only.
 export const UPGRADES = [
-  { id: 'can2', name: 'Copper Can', price: 80, blurb: 'A heavier pour: watering power rises from 45 to 65.' },
-  { id: 'sprinkler', name: 'Dawn Sprinkler', price: 150, blurb: 'Waters the first two rows for you every night.' },
+  { id: 'can2', name: 'Copper Can', price: 80, blurb: 'A heavier pour: watering power rises from 30 to 45.' },
+  { id: 'sprinkler', name: 'Dawn Sprinkler', price: 150, blurb: 'Waters every planted bed, lightly, each dawn.' },
   { id: 'scarecrow', name: 'Old Coat Scarecrow', price: 90, blurb: 'His borrowed coat halves pest trouble in the beds.' },
   { id: 'extraBeds', name: 'New Beds', price: 120, blurb: 'Fresh timber and soil: unlocks plots 32-47.' },
   { id: 'compost', name: 'Compost Bin', price: 70, blurb: 'Rich compost holds water — moisture dries slower.' },
