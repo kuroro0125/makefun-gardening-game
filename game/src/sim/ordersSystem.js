@@ -2,6 +2,7 @@
 import { ORDER_TEMPLATES } from '../data/orders.js';
 import { NUM } from '../data/numbers.js';
 import { cropById } from './growth.js';
+import { seasonForDay } from './state.js';
 const TEMPLATES = ORDER_TEMPLATES;
 function rewardFor(tpl) {
   if (tpl.reward != null) return tpl.reward;
@@ -14,7 +15,12 @@ export function genOrders(S, count = 2, rng = Math.random) {
   const made = [];
   const pool = (TEMPLATES || []).filter((t) => {
     const dayOk = (t.minDay ?? 1) <= S.day;
-    const seasonOk = !t.season || t.season === 'all' || true;
+    const seasonOk = !t.season || t.season === 'all' || t.season === seasonForDay(S.day, S.mode);
+    const ids = Object.keys(t.wants || {});
+    const hasSummer = ids.some((id) => { const c = cropById(id); return c && c.season === 'summer'; });
+    if (hasSummer && S.day < 5) return false;
+    const totalItems = ids.reduce((a, id) => a + (t.wants[id] || 0), 0);
+    if (totalItems > 6 && S.day < 8) return false;
     return dayOk && seasonOk;
   });
   const src = pool.length ? pool : (TEMPLATES || []);
@@ -24,7 +30,12 @@ export function genOrders(S, count = 2, rng = Math.random) {
     const entries = Object.entries(tpl.wants || {});
     if (!entries.length) continue;
     for (const [id, qty] of entries) wants[id] = qty;
-    const order = { tpl: tpl.id ?? tpl.name ?? 'order', wants, reward: rewardFor(tpl), daysLeft: tpl.days ?? tpl.daysLeft ?? 3 };
+    const maxGrow = entries.reduce((m, [id]) => { const c = cropById(id); return Math.max(m, c ? (c.growDays || 0) : 0); }, 0);
+    // Season mode: never offer an order that cannot finish before the festival.
+    if (S.mode === 'season' && S.day + maxGrow > 14) continue;
+    let daysLeft = maxGrow + 2;
+    if (S.mode === 'season') daysLeft = Math.min(daysLeft, 15 - S.day);
+    const order = { tpl: tpl.id ?? tpl.name ?? 'order', wants, reward: rewardFor(tpl), daysLeft };
     // Avoid exact duplicates of an open order.
     if (S.orders.some((o) => o.tpl === order.tpl)) continue;
     S.orders.push(order); made.push(order);
