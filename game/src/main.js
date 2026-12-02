@@ -8,6 +8,8 @@ import { createLoop } from './engine/gameLoop.js';
 import { plotIndexAt, canvasPoint } from './engine/input.js';
 import { rollWeather } from './sim/weatherSystem.js';
 import { sellAll, fulfilOrder, buyUpgrade, buyFertilizer, buySeed } from './sim/economy.js';
+import { on, emit } from './engine/events.js';
+import { loadRecords } from './sim/saveGame.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -25,8 +27,33 @@ const resultsMod = await loadOptional('./ui/resultsScreen.js');
 const helpMod = await loadOptional('./ui/helpOverlay.js');
 const shotsMod = await loadOptional('./meta/shots.js');
 const selftestMod = await loadOptional('./meta/selftest.js');
+const sfxMod = await loadOptional('./audio/sfx.js');
+const ambienceMod = await loadOptional('./audio/ambience.js');
+
+// Audio wiring: subscribe the internal bus sfx events to the sfx player; ambience starts on first gesture.
+let ambienceStarted = false;
+let lastAmbienceWeather = null;
+function playSfxSafe(name) { try { if (sfxMod && sfxMod.playSfx) sfxMod.playSfx(name); } catch (e) { /* audio never breaks the game */ } }
+try {
+  const SFX_MAP = { 'sfx:plant': 'plant', 'sfx:water': 'water', 'sfx:harvest': 'harvest', 'sfx:coin': 'coin', 'sfx:sell': 'coin', 'sfx:buy': 'coin', 'sfx:order': 'coin', 'sfx:error': 'error', 'sfx:sleep': 'sleep', 'sfx:click': 'click', 'sfx:clear': 'click', 'sfx:spray': 'water', 'sfx:fertilize': 'plant' };
+  for (const [evt, name] of Object.entries(SFX_MAP)) on(evt, () => playSfxSafe(name));
+  on('day:dawn', () => playSfxSafe('sleep'));
+} catch (e) { /* audio wiring is defensive */ }
+function ensureAmbience() {
+  try {
+    if (!ambienceMod) return;
+    if (!ambienceStarted && ambienceMod.startAmbience) { ambienceMod.startAmbience(S); ambienceStarted = true; lastAmbienceWeather = S.weather; }
+    else if (ambienceMod.updateAmbience) ambienceMod.updateAmbience(S);
+  } catch (e) { /* ignore */ }
+}
+function syncAmbienceWeather() {
+  try {
+    if (ambienceStarted && ambienceMod && ambienceMod.updateAmbience && S.weather !== lastAmbienceWeather) { ambienceMod.updateAmbience(S); lastAmbienceWeather = S.weather; }
+  } catch (e) { /* ignore */ }
+}
 
 let S = createState(params.get('mode') === 'free' ? 'free' : 'season');
+try { S.records = loadRecords(); } catch (e) { /* records are optional */ }
 {
   const rng = makeRng(seed).next;
   S.forecast = rollWeather(S, rng);
@@ -36,6 +63,10 @@ let frozen = false;
 let selftestResult = null;
 
 const shotName = params.get('shot');
+if (!shotName) {
+  // Real boot: open the title over the same lush demo garden as the ?shot=start fixture.
+  if (shotsMod && shotsMod.applyShot) { try { shotsMod.applyShot(S, 'start'); } catch (e) { /* keep default title state */ } }
+}
 if (shotName) {
   S.screen = shotName === 'start' ? 'title' : (shotName === 'journal' ? 'journal' : (shotName === 'end' ? 'results' : 'garden'));
   if (shotsMod && shotsMod.applyShot) { try { shotsMod.applyShot(S, shotName); } catch (e) { /* keep default shot state */ } }
@@ -57,6 +88,7 @@ function fallbackDraw() {
   ctx.fillText(`Screen: ${S.screen} · Tool: ${S.tool} · Seed: ${S.selectedSeed}`, 48, 140);
 }
 function draw() {
+  syncAmbienceWeather();
   try {
     if (selftestResult) {
       ctx.fillStyle = '#1d2b1f'; ctx.fillRect(0, 0, 1280, 800);
@@ -96,7 +128,7 @@ function handleAction(act) {
   else if (t === 'buyUpgrade' && act.id) buyUpgrade(S, act.id);
   else if (t === 'buyFertilizer') buyFertilizer(S);
   else if (t === 'buySeed' && act.id) { buySeed(S, act.id); S.selectedSeed = act.id; S.tool = 'seed'; }
-  else if (t === 'start' || t === 'play') { S.screen = 'garden'; if (act.mode) { S = createState(act.mode); const r = makeRng(seed).next; S.forecast = rollWeather(S, r); genOrders(S, 2, r); S.screen = 'garden'; } }
+  else if (t === 'start' || t === 'play') { S.screen = 'garden'; if (act.mode) { S = createState(act.mode); try { S.records = loadRecords(); } catch (e) { /* optional */ } const r = makeRng(seed).next; S.forecast = rollWeather(S, r); genOrders(S, 2, r); S.screen = 'garden'; } }
   else if (t === 'plot' && typeof (act.idx ?? act.index) === 'number') doPlotAction(S, act.idx ?? act.index);
   // Other action types (buy/sell/fulfil/shop) are applied by hudClick itself or handled in integration.
   if (act.screen) S.screen = act.screen;
@@ -104,10 +136,16 @@ function handleAction(act) {
 
 canvas.addEventListener('click', (evt) => {
   if (frozen && !shotName) return;
+  ensureAmbience();
+  try { emit('sfx:click', {}); } catch (e) { /* ignore */ }
   const { x, y } = canvasPoint(canvas, evt);
   if (S.screen === 'title') {
     if (titleMod && titleMod.titleClick) { const a = titleMod.titleClick(S, x, y); if (a) { handleAction(a); return; } }
     S.screen = 'garden'; return;
+  }
+  if (S.screen === 'results' && resultsMod && resultsMod.resultsClick) {
+    const a = resultsMod.resultsClick(S, x, y);
+    if (a) { handleAction(a); return; }
   }
   if (S.screen !== 'garden' && S.screen !== 'help') {
     // Back button areas on sub-screens: top-left zone and the drawn Back button (bottom-left).
@@ -129,6 +167,7 @@ window.addEventListener('keydown', (e) => {
   else if (k === '2') S.tool = 'can';
   else if (k === '3') S.tool = 'hands';
   else if (k === '4') S.tool = 'spray';
+  else if (k === '5') S.tool = 'fert';
   else if (k === 'n' || k === 'N') { if (S.screen === 'garden') sleep(S); }
   else if (k === 'j' || k === 'J') S.screen = S.screen === 'journal' ? 'garden' : 'journal';
   else if (k === 'a' || k === 'A') S.screen = S.screen === 'almanac' ? 'garden' : 'almanac';
