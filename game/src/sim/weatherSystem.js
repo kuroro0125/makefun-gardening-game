@@ -24,7 +24,8 @@ export function applyWeatherMorning(S) {
     for (const p of S.plots) if (p.crop) p.moisture = Math.max(0, Math.min(100, p.moisture + add));
     if (add > 0) notes.push(`${w.name} watered the garden (+${add} moisture).`);
   }
-  if (S.weather === 'downpour' || S.weather === 'frost') {
+  const frostHarm = S.weather === 'frost' && !(S.upgrades && S.upgrades.greenhouse);
+  if (S.weather === 'downpour' || frostHarm) {
     for (const p of S.plots) if (p.crop) p.health = Math.max(1, p.health - (NUM.stormHealthLoss ?? 8));
     notes.push('The harsh weather battered the crops a little.');
   }
