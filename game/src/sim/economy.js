@@ -66,7 +66,7 @@ export function sellOne(S, id) {
   if (!crop || (S.harvestInv[id] || 0) <= 0) return finish(S, { ok: false, msg: 'Nothing to sell.' }, 'sfx:coin');
   S.harvestInv[id] -= 1;
   const price = sellPriceFor(S, crop);
-  S.coins += price; earn(S, price); S.stats.sold++; S.stats.coinsEarned += price; S.stats.score += price;
+  S.coins += price; earn(S, price); S.stats.salesCoins = (S.stats.salesCoins||0) + price; S.stats.sold++; S.stats.coinsEarned += price; S.stats.score += price;
   return finish(S, { ok: true, msg: `Sold 1 ${crop.name} for ${price} coins.` }, 'sfx:coin');
 }
 export function sellAll(S) {
@@ -76,7 +76,7 @@ export function sellAll(S) {
     if (n > 0) { total += n * sellPriceFor(S, crop); count += n; S.harvestInv[crop.id] = 0; }
   }
   if (!count) return finish(S, { ok: false, msg: 'Nothing harvested to sell yet.', total: 0 }, 'sfx:coin');
-  S.coins += total; earn(S, total); S.stats.sold += count; S.stats.coinsEarned += total; S.stats.score += total;
+  S.coins += total; earn(S, total); S.stats.salesCoins = (S.stats.salesCoins||0) + total; S.stats.sold += count; S.stats.coinsEarned += total; S.stats.score += total;
   return finish(S, { ok: true, msg: `Sold ${count} item(s) for ${total} coins.`, total }, 'sfx:coin');
 }
 export function fulfilOrder(S, idx) {
@@ -87,7 +87,7 @@ export function fulfilOrder(S, idx) {
   }
   for (const [id, qty] of Object.entries(order.wants)) S.harvestInv[id] -= qty;
   S.orders.splice(idx, 1);
-  S.coins += order.reward; earn(S, order.reward); S.stats.ordersDone++; S.stats.coinsEarned += order.reward; S.stats.score += order.reward;
+  S.coins += order.reward; earn(S, order.reward); S.stats.orderCoins = (S.stats.orderCoins||0) + order.reward; S.stats.ordersDone++; S.stats.coinsEarned += order.reward; S.stats.score += order.reward;
   return finish(S, { ok: true, msg: `Order fulfilled! +${order.reward} coins.` }, 'sfx:coin');
 }
 export default { buySeed, buyUpgrade, buyFertilizer, sellAll, sellOne, fulfilOrder };
