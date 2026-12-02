@@ -36,7 +36,7 @@ export function createState(mode = 'season') {
     records: null,
     weather: 'sunny',
     forecast: 'sunny',
-    stats: { planted: 0, watered: 0, harvested: 0, sold: 0, ordersDone: 0, coinsEarned: 0, score: 0, wilted: 0, pestLoss: 0, springHarvests: 0, summerHarvests: 0 },
+    stats: { planted: 0, watered: 0, harvested: 0, sold: 0, ordersDone: 0, coinsEarned: 0, score: 0, salesCoins: 0, orderCoins: 0, wilted: 0, pestLoss: 0, springHarvests: 0, summerHarvests: 0 },
     journal: [{ day: 1, text: 'A little garden, and a whole season ahead. Time to grow, day by day.' }],
     achievements: {},
     toasts: [],
