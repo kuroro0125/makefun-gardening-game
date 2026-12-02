@@ -22,7 +22,7 @@ pests may move in (spray them), and new stall orders arrive. Harvest at
 stage 4, sell at the stall or fulfil orders for bonus coins, and spend
 earnings on upgrades. Day 14 ends at the Season Festival results screen.
 
-Tools: Seed / Can / Hands (harvest & clear) / Spray. Keys 1–4 switch tools,
+Tools: Seed / Can / Hands (harvest & clear) / Spray / Fertilizer. Keys 1–5 switch tools,
 N sleeps, J opens the journal, Esc goes back.
 
 ## What's inside (all counts verified in the shipped code)
