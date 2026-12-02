@@ -109,8 +109,12 @@ function draw() {
   } catch (e) { fallbackDraw(); ctx.fillStyle = '#a33'; ctx.font = '16px sans-serif'; ctx.fillText('render note: ' + e.message, 48, 780); }
 }
 
+function openOverlay(target) {
+  if (target !== S.screen) S._prevScreen = S.screen;
+  S.screen = target;
+}
 function goBack() {
-  if (S.screen === 'journal' || S.screen === 'almanac' || S.screen === 'help') S.screen = 'garden';
+  if (S.screen === 'journal' || S.screen === 'almanac' || S.screen === 'help') S.screen = S._prevScreen === 'title' ? 'title' : 'garden';
   else if (S.screen === 'garden') S.screen = 'title';
 }
 function handleAction(act) {
@@ -118,9 +122,9 @@ function handleAction(act) {
   if (typeof act === 'string') act = { type: act };
   const t = act.type || act.action;
   if (t === 'sleep') sleep(S);
-  else if (t === 'journal') S.screen = 'journal';
-  else if (t === 'almanac') S.screen = 'almanac';
-  else if (t === 'help') S.screen = 'help';
+  else if (t === 'journal') openOverlay('journal');
+  else if (t === 'almanac') openOverlay('almanac');
+  else if (t === 'help') openOverlay('help');
   else if (t === 'back') goBack();
   else if (t === 'tool' && act.tool) S.tool = act.tool;
   else if (t === 'seed' && (act.id || act.seed)) { S.selectedSeed = act.id || act.seed; S.tool = 'seed'; }
@@ -132,7 +136,10 @@ function handleAction(act) {
   else if (t === 'start' || t === 'play') { S.screen = 'garden'; if (act.mode) { S = createState(act.mode); try { S.records = loadRecords(); } catch (e) { /* optional */ } const r = makeRng(seed).next; S.forecast = rollWeather(S, r); genOrders(S, 2, r); S.screen = 'garden'; } }
   else if (t === 'plot' && typeof (act.idx ?? act.index) === 'number') doPlotAction(S, act.idx ?? act.index);
   // Other action types (buy/sell/fulfil/shop) are applied by hudClick itself or handled in integration.
-  if (act.screen) S.screen = act.screen;
+  if (act.screen) {
+    if (act.screen === 'help' || act.screen === 'journal' || act.screen === 'almanac') openOverlay(act.screen);
+    else S.screen = act.screen;
+  }
 }
 
 canvas.addEventListener('click', (evt) => {
@@ -174,9 +181,9 @@ window.addEventListener('keydown', (e) => {
   else if (k === '4') S.tool = 'spray';
   else if (k === '5') S.tool = 'fert';
   else if (k === 'n' || k === 'N') { if (S.screen === 'garden') sleep(S); }
-  else if (k === 'j' || k === 'J') S.screen = S.screen === 'journal' ? 'garden' : 'journal';
-  else if (k === 'a' || k === 'A') S.screen = S.screen === 'almanac' ? 'garden' : 'almanac';
-  else if (k === 'h' || k === 'H') S.screen = S.screen === 'help' ? 'garden' : 'help';
+  else if (k === 'j' || k === 'J') { if (S.screen === 'garden') openOverlay('journal'); }
+  else if (k === 'a' || k === 'A') { if (S.screen === 'garden') openOverlay('almanac'); }
+  else if (k === 'h' || k === 'H') { if (S.screen === 'help') goBack(); else openOverlay('help'); }
   else if (k === 'Escape') goBack();
 });
 
