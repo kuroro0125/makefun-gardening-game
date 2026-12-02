@@ -31,6 +31,11 @@ export function drawGardener(ctx,S,x=770,y=560,t=0){
     ctx.fillStyle='#8a6238'; for(let i=0;i<4;i++){ ctx.beginPath(); ctx.arc(x+44+i*8,y+14,2.5,0,Math.PI*2); ctx.fill(); }
   } else if(tool==='spray'){
     ctx.fillStyle='#e8e8e8'; ctx.beginPath(); ctx.roundRect(x+48,y+14,20,40,5); ctx.fill(); ctx.fillStyle='#8e44ad'; ctx.fillRect(x+48,y+26,20,12); ctx.fillStyle='#333'; ctx.fillRect(x+52,y+4,12,12); ctx.fillStyle=PAL.waterLight; for(let i=0;i<5;i++){ ctx.beginPath(); ctx.arc(x+78+i*4,y+8+i*3,2,0,Math.PI*2); ctx.fill(); }
+  } else if(tool==='fert'){
+    // fertilizer bag: simple sack with a green stripe and FERT label
+    ctx.fillStyle='#8a6238'; ctx.beginPath(); ctx.roundRect(x+40,y+20,36,38,6); ctx.fill(); ctx.fillStyle='#3a9d4e'; ctx.fillRect(x+40,y+32,36,10); ctx.fillStyle='#6b4a2a'; ctx.fillRect(x+50,y+12,16,10);
+    ctx.fillStyle=PAL.cream; ctx.font='bold 8px sans-serif'; ctx.textAlign='center'; ctx.fillText('FERT',x+58,y+52);
+    ctx.fillStyle='#5a4020'; for(let i=0;i<4;i++){ ctx.beginPath(); ctx.arc(x+46+i*8,y+64,2.5,0,Math.PI*2); ctx.fill(); }
   } else { // hands / basket
     ctx.fillStyle='#c98a3d'; ctx.beginPath(); ctx.ellipse(x+52,y+44,24,13,0,0,Math.PI); ctx.fill(); ctx.strokeStyle='#8b5a2b'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(x+52,y+36,18,Math.PI,0); ctx.stroke();
     ctx.fillStyle='#e74c3c'; ctx.beginPath(); ctx.arc(x+44,y+36,6,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#f39c12'; ctx.beginPath(); ctx.arc(x+60,y+36,6,0,Math.PI*2); ctx.fill();
