@@ -45,7 +45,7 @@ export const TEXTS = {
     'Radishes in 2 days are the fastest coins in spring.',
     'Melons want wet soil (60-90) — water them last, water them deep.',
     'Lavender prefers it dry (30-60); do not drown it with the others.',
-    'In-season crops sell for 25% more — plant with the calendar.',
+    'In-season crops sell for 25% more on Market Days (days 5 and 12) — plant with the calendar.',
     'Rain is free watering: save your energy on wet nights.',
     'A crop in its moisture band grows faster and stays healthy.',
     'Pumpkins and melons take 6 days — plant them by day 8 for the festival.',
