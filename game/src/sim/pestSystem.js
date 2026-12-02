@@ -64,7 +64,10 @@ export function overnightPestDamage(S) {
       notes.push(`Pests destroyed ${crop ? crop.name : 'a crop'} in bed ${i + 1}.`);
       S.stats.pestLoss++; S.stats.wilted++;
       if (!S.wiltCauses) S.wiltCauses = [];
-      const cause = (priorHurt && priorHurt !== 'pest' && priorHurt !== 'pest left untreated') ? priorHurt : ((p.lastHurt && p.lastHurt !== 'pest') ? p.lastHurt : 'pest left untreated');
+      // Attribute to a prior chronic cause only when the crop was already dying (healthBefore <= 25);
+      // a healthy crop killed by pests alone is a pest death.
+      const healthBefore = p.health + dmg;
+      const cause = (priorHurt && healthBefore <= 25) ? priorHurt : 'pest left untreated';
       S.wiltCauses.push(`Day ${S.day}: ${crop ? crop.name : 'Crop'} wilted — ${cause}`);
       p.crop = null; p.age = 0; p.stage = 0; p.health = 100; p.pest = null; p.fertilized = false; p.lastHurt = null;
     }
