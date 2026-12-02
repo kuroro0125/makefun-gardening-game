@@ -1,7 +1,7 @@
 // sim/actions.js — doPlotAction(S, plotIdx): applies the current tool to one plot; returns {ok, msg} for toasts and emits sfx hooks.
 import { NUM } from '../data/numbers.js';
 import { cropById } from './growth.js';
-import { isPlotLocked, pushToast } from './state.js';
+import { isPlotLocked, pushToast, seasonForDay } from './state.js';
 import { emit } from '../engine/events.js';
 
 function spendEnergy(S, n = 1) {
@@ -59,8 +59,9 @@ function hands(S, p) {
     S.harvestInv[p.crop] = (S.harvestInv[p.crop] || 0) + y;
     if (!S.ledger) S.ledger = {};
     S.ledger[p.crop] = (S.ledger[p.crop] || 0) + y;
-    if (crop && crop.season === 'spring') S.stats.springHarvests = (S.stats.springHarvests || 0) + y;
-    if (crop && crop.season === 'summer') S.stats.summerHarvests = (S.stats.summerHarvests || 0) + y;
+    const calSeason = seasonForDay(S.day, S.mode);
+    if (calSeason === 'spring') S.stats.springHarvests = (S.stats.springHarvests || 0) + y;
+    if (calSeason === 'summer') S.stats.summerHarvests = (S.stats.summerHarvests || 0) + y;
     S.stats.harvested += y;
     if (S.weather === 'rain' || S.weather === 'downpour') S.stats.rainHarvests = (S.stats.rainHarvests || 0) + y;
     const name = crop ? crop.name : 'crop';
