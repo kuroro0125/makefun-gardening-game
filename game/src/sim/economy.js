@@ -3,7 +3,23 @@ import { CROPS } from '../data/crops.js';
 import { UPGRADES } from '../data/upgrades.js';
 import { NUM } from '../data/numbers.js';
 import { cropById } from './growth.js';
+import { seasonForDay } from './state.js';
+import { dayInfo } from '../data/days.js';
 import { emit } from '../engine/events.js';
+
+export function isMarketDay(S) {
+  if (S.day === 5 || S.day === 12) return true;
+  try { const info = dayInfo(S.day); return /market/i.test((info && info.title) || ''); } catch (e) { return false; }
+}
+export function sellPriceFor(S, crop) {
+  let price = crop.sellPrice ?? 8;
+  if (isMarketDay(S)) {
+    const season = seasonForDay(S.day, S.mode);
+    if (crop.season === season || crop.season === 'all') price = Math.round(price * (NUM.seasonPriceMult ?? 1.25));
+  }
+  return price;
+}
+function earn(S, amt) { S.dayEarned = (S.dayEarned || 0) + amt; }
 
 export function buySeed(S, id) {
   const crop = cropById(id);
@@ -45,8 +61,8 @@ export function sellOne(S, id) {
   const crop = cropById(id);
   if (!crop || (S.harvestInv[id] || 0) <= 0) return { ok: false, msg: 'Nothing to sell.' };
   S.harvestInv[id] -= 1;
-  const price = crop.sellPrice ?? 8;
-  S.coins += price; S.stats.sold++; S.stats.coinsEarned += price; S.stats.score += price;
+  const price = sellPriceFor(S, crop);
+  S.coins += price; earn(S, price); S.stats.sold++; S.stats.coinsEarned += price; S.stats.score += price;
   emit('sfx:sell', { id });
   return { ok: true, msg: `Sold 1 ${crop.name} for ${price} coins.` };
 }
@@ -54,10 +70,10 @@ export function sellAll(S) {
   let total = 0; let count = 0;
   for (const crop of CROPS) {
     const n = S.harvestInv[crop.id] || 0;
-    if (n > 0) { total += n * (crop.sellPrice ?? 8); count += n; S.harvestInv[crop.id] = 0; }
+    if (n > 0) { total += n * sellPriceFor(S, crop); count += n; S.harvestInv[crop.id] = 0; }
   }
   if (!count) return { ok: false, msg: 'Nothing harvested to sell yet.', total: 0 };
-  S.coins += total; S.stats.sold += count; S.stats.coinsEarned += total; S.stats.score += total;
+  S.coins += total; earn(S, total); S.stats.sold += count; S.stats.coinsEarned += total; S.stats.score += total;
   emit('sfx:sell', { all: true });
   return { ok: true, msg: `Sold ${count} item(s) for ${total} coins.`, total };
 }
@@ -69,7 +85,7 @@ export function fulfilOrder(S, idx) {
   }
   for (const [id, qty] of Object.entries(order.wants)) S.harvestInv[id] -= qty;
   S.orders.splice(idx, 1);
-  S.coins += order.reward; S.stats.ordersDone++; S.stats.coinsEarned += order.reward; S.stats.score += order.reward;
+  S.coins += order.reward; earn(S, order.reward); S.stats.ordersDone++; S.stats.coinsEarned += order.reward; S.stats.score += order.reward;
   emit('sfx:order', { idx });
   return { ok: true, msg: `Order fulfilled! +${order.reward} coins.` };
 }
