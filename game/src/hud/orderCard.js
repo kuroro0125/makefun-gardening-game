@@ -1,6 +1,6 @@
 // orderCard.js — Role: right panel orders with have/need, reward, days left, Fulfil buttons.
 import { CROP } from '../data/crops.js';
-export function orderRects(S){ return (S.orders||[]).map((o,i)=>({idx:i, fulfil:{x:1110,y:178+i*92,w:130,h:24}, card:{x:906,y:112+i*92,w:340,h:84}})); }
+export function orderRects(S){ return (S.orders||[]).map((o,i)=>({idx:i, fulfil:{x:1110,y:198+i*92,w:130,h:24}, card:{x:906,y:112+i*92,w:340,h:84}})); }
 export function canFulfil(S,o){ if(!o||!o.wants) return false; return Object.entries(o.wants).every(([id,n])=>((S.harvestInv&&S.harvestInv[id])||0)>=n); }
 export function drawOrderCard(ctx,S){
   ctx.save(); ctx.fillStyle='rgba(253,243,216,0.97)'; ctx.beginPath(); ctx.roundRect(896,106,360,300,10); ctx.fill(); ctx.strokeStyle='#c9a86a'; ctx.stroke();
