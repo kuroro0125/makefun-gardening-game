@@ -23,28 +23,34 @@ export function overnightGrowth(S, rng) {
     if (!crop) { p.crop = null; continue; }
     const [lo, hi] = crop.water || [30, 80];
     const slack = NUM.wetBandSlack ?? NUM.wetSlack ?? 0;
-    const inBand = p.moisture >= lo && p.moisture <= hi + slack;
-    const tooDry = p.moisture < lo;
+    const inBand = p.moisture >= lo - slack && p.moisture <= hi + slack;
+    const tooDry = p.moisture < lo - slack;
     const tooWet = p.moisture > hi + slack;
     if (inBand) {
       let gain = growthMod;
       if (p.fertilized) gain += NUM.fertilizerGrowthBonus ?? 0.5;
-      if (crop.season === season || crop.season === 'all') gain += NUM.seasonBonus ?? 0.25;
+      if ((S.upgrades && S.upgrades.greenhouse) || crop.season === season || crop.season === 'all') gain += NUM.seasonBonus ?? 0.25;
+      const offSeason = crop.season !== season && crop.season !== 'all';
+      if (offSeason && !(S.upgrades && S.upgrades.greenhouse)) gain *= NUM.offSeasonGrowthMult ?? 0.6;
       p.age += gain;
       p.health = Math.min(100, p.health + (NUM.healthRegen ?? 6));
       const ns = stageForAge(crop, p.age);
       if (ns > p.stage) { p.stage = ns; if (ns === 4) notes.push(`${crop.name} is ready to harvest.`); }
     } else if (tooDry) {
       p.health -= NUM.wiltHealthLoss ?? NUM.dryHealthLoss ?? 18;
+      p.lastHurt = `soil dry (moisture ${Math.round(p.moisture)})`;
       notes.push(`${crop.name} in bed ${i + 1} is thirsty and did not grow.`);
     } else if (tooWet) {
       p.health -= NUM.wetHealthLoss ?? 10;
+      p.lastHurt = 'waterlogged soil';
       notes.push(`${crop.name} in bed ${i + 1} is waterlogged.`);
     }
     if (p.health <= 0) {
       notes.push(`${crop.name} in bed ${i + 1} wilted.`);
       S.stats.wilted++;
-      p.crop = null; p.age = 0; p.stage = 0; p.health = 100; p.pest = null; p.fertilized = false;
+      if (!S.wiltCauses) S.wiltCauses = [];
+      S.wiltCauses.push(`Day ${S.day}: ${crop.name} wilted — ${p.lastHurt || 'neglect'}`);
+      p.crop = null; p.age = 0; p.stage = 0; p.health = 100; p.pest = null; p.fertilized = false; p.lastHurt = null;
     }
   }
   return notes;
