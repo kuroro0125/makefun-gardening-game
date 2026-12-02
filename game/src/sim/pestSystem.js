@@ -1,13 +1,12 @@
-// sim/pestSystem.js — maybeSpawnPests(S) and overnightPestDamage(S); scarecrow halves spawns, a crow may steal a mature crop.
+// sim/pestSystem.js — maybeSpawnPests(S) and overnightPestDamage(S); pest definitions come from data/pests.js; scarecrow halves spawns, a crow may steal a mature crop.
 import { WEATHERS } from '../data/weatherTable.js';
 import { NUM } from '../data/numbers.js';
+import { PESTS as PEST_DATA, pestById } from '../data/pests.js';
 import { cropById } from './growth.js';
 
-export const PESTS = [
-  { id: 'aphid', name: 'Aphids' },
-  { id: 'caterpillar', name: 'Caterpillar' },
-  { id: 'snail', name: 'Snail' },
-];
+// Spawnable pests = every data pest except the crow (the crow stays the separate ripe-crop steal event).
+export const SPAWNABLE_PEST_IDS = Object.keys(PEST_DATA).filter((id) => id !== 'crow');
+export const PESTS = SPAWNABLE_PEST_IDS.map((id) => ({ id, name: PEST_DATA[id].name, damage: PEST_DATA[id].damage }));
 export function maybeSpawnPests(S, rng) {
   const notes = [];
   const w = WEATHERS[S.weather] || {};
@@ -18,10 +17,23 @@ export function maybeSpawnPests(S, rng) {
   if (!planted.length) return notes;
   if (rng() < chance) {
     const idx = planted[Math.floor(rng() * planted.length)];
-    const pest = PESTS[Math.floor(rng() * PESTS.length)];
-    S.plots[idx].pest = pest.id;
+    const pestId = SPAWNABLE_PEST_IDS[Math.floor(rng() * SPAWNABLE_PEST_IDS.length)];
+    const pest = pestById(pestId);
+    S.plots[idx].pest = pestId;
     const crop = cropById(S.plots[idx].crop);
-    notes.push(`${pest.name} appeared on ${crop ? crop.name : 'a crop'} in bed ${idx + 1}.`);
+    notes.push(`${pest ? pest.name : pestId} appeared on ${crop ? crop.name : 'a crop'} in bed ${idx + 1}.`);
+    // 40% chance of a second pest the same night, on a different eligible plot.
+    if (rng() < 0.40) {
+      const others = planted.filter((i) => i !== idx && S.plots[i].crop && !S.plots[i].pest);
+      if (others.length) {
+        const idx2 = others[Math.floor(rng() * others.length)];
+        const pestId2 = SPAWNABLE_PEST_IDS[Math.floor(rng() * SPAWNABLE_PEST_IDS.length)];
+        const pest2 = pestById(pestId2);
+        S.plots[idx2].pest = pestId2;
+        const crop2 = cropById(S.plots[idx2].crop);
+        notes.push(`${pest2 ? pest2.name : pestId2} appeared on ${crop2 ? crop2.name : 'a crop'} in bed ${idx2 + 1}.`);
+      }
+    }
   }
   // Crow event: may steal one mature crop; scarecrow prevents it entirely.
   const crowChance = NUM.crowChance ?? 0.07;
@@ -39,16 +51,22 @@ export function maybeSpawnPests(S, rng) {
 }
 export function overnightPestDamage(S) {
   const notes = [];
-  const dmg = NUM.pestHealthLoss ?? 14;
   for (let i = 0; i < S.plots.length; i++) {
     const p = S.plots[i];
     if (!p.crop || !p.pest) continue;
+    const pest = pestById(p.pest);
+    const dmg = pest ? (pest.damage ?? NUM.pestHealthLoss ?? 14) : (NUM.pestHealthLoss ?? 14);
+    const priorHurt = p.lastHurt; // chronic cause (e.g. drought/waterlogging) recorded before tonight's pest damage
     p.health -= dmg;
+    p.lastHurt = 'pest left untreated';
     if (p.health <= 0) {
       const crop = cropById(p.crop);
       notes.push(`Pests destroyed ${crop ? crop.name : 'a crop'} in bed ${i + 1}.`);
       S.stats.pestLoss++; S.stats.wilted++;
-      p.crop = null; p.age = 0; p.stage = 0; p.health = 100; p.pest = null; p.fertilized = false;
+      if (!S.wiltCauses) S.wiltCauses = [];
+      const cause = (priorHurt && priorHurt !== 'pest' && priorHurt !== 'pest left untreated') ? priorHurt : ((p.lastHurt && p.lastHurt !== 'pest') ? p.lastHurt : 'pest left untreated');
+      S.wiltCauses.push(`Day ${S.day}: ${crop ? crop.name : 'Crop'} wilted — ${cause}`);
+      p.crop = null; p.age = 0; p.stage = 0; p.health = 100; p.pest = null; p.fertilized = false; p.lastHurt = null;
     }
   }
   return notes;
